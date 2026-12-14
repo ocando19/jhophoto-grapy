@@ -384,15 +384,20 @@ def update_my_profile(
     if not updates:
         return UsuarioOut.model_validate(current_user)
 
+    new_password = updates.pop("password", None)
+    if new_password:
+        current_user.password_hash = hash_password(new_password)
+
     for field, value in updates.items():
         setattr(current_user, field, value)
 
+    updated_fields = sorted(list(updates.keys()) + (["password"] if new_password else []))
     bitacora = BitacoraService(db)
     bitacora.registrar_accion(
         accion="ACTUALIZAR_PERFIL",
         modulo="auth",
         usuario_id=current_user.id,
-        detalle=f"Campos actualizados: {', '.join(sorted(updates.keys()))}",
+        detalle=f"Campos actualizados: {', '.join(updated_fields)}",
         ip=bitacora.extraer_ip(request),
         commit=False,
     )

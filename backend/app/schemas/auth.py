@@ -100,6 +100,7 @@ class ProfileUpdateRequest(BaseModel):
     avatar_url: str | None = Field(default=None, max_length=500)
     idioma: IdiomaEnum | None = None
     tema: TemaEnum | None = None
+    password: str | None = Field(default=None, min_length=8, max_length=128)
 
     @field_validator("nombre")
     @classmethod
